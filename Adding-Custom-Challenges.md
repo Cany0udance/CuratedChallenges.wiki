@@ -8,7 +8,7 @@ First, you'll have to add Curated Challenges as a dependency to your IntelliJ pr
             <artifactId>CuratedChallenges</artifactId>
             <version>1.0.0</version>
             <scope>system</scope>
-            <systemPath>C:/Program Files (x86)/Steam/steamapps/common/SlayTheSpire/mods/CuratedChallenges.jar</systemPath>
+            <systemPath>C:/Program Files (x86)/Steam/steamapps/workshop/content/646570/3337015720/CuratedChallenges.jar</systemPath>
         </dependency>
 ```
 
