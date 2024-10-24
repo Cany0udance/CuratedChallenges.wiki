@@ -115,29 +115,42 @@ public class Clashtastic implements ChallengeDefinition {
 
 You can implement more methods into this class if you wish, from ChallengeDefinition. For example, you can adjust the player's starting gold, add/remove relics or cards from pools, and more. Feel free to look at my project's code for examples on how to do that.
 
-___
-**THIS PORTION CONTAINS FALSE INFORMATION. WILL UPDATE SOON.**
+Okay, so we need to implement the whole "When you play Clash, enter Divinity" thing. Here's how you can do that, or anything that isn't directly supported with ChallengeDefinition.
 
-Okay, so we need to implement the whole "When you play Clash, enter Divinity" thing. Here's how you can do that, or anything that isn't directly supported with ChallengeDefinition:
-
-Let's make a patch for Clash. Note that you should wrap the patch in the "if ID is current challenge" logic below so it's only active when your challenge is:
+Let's make a patch for Clash. Note that you should wrap the patch in the "if ID is current challenge" logic below so it's only active when your challenge is. Make sure to follow a format similar to this so that the patch is optional, meaning your mod won't crash if Curated Challenges isn't also active:
 
 ```java
 @SpirePatch(
+        optional = true,
         clz = Clash.class,
         method = "use"
 )
 public class ClashtasticPatch {
+    private static final String CURATED_CHALLENGES_CLASS = "curatedchallenges.CuratedChallenges";
+    private static boolean isCuratedChallengesLoaded = false;
+    private static Object curatedChallengesInstance = null;
+
+    static {
+        try {
+            Class.forName(CURATED_CHALLENGES_CLASS);
+            isCuratedChallengesLoaded = true;
+            Class<?> curatedChallengesClass = Class.forName(CURATED_CHALLENGES_CLASS);
+            curatedChallengesInstance = curatedChallengesClass.getDeclaredField("currentChallengeId").get(null);
+        } catch (Exception e) {
+            isCuratedChallengesLoaded = false;
+        }
+    }
+
     @SpirePostfixPatch
     public static void Postfix(Clash __instance, AbstractPlayer p, AbstractMonster m) {
-        if (Clashtastic.ID.equals(CuratedChallenges.currentChallengeId)) {
+        if (isCuratedChallengesLoaded &&
+                curatedChallengesInstance != null &&
+                Clashtastic.ID.equals(curatedChallengesInstance)) {
             AbstractDungeon.actionManager.addToBottom(new ChangeStanceAction(DivinityStance.STANCE_ID));
         }
     }
 }
 ```
-**WILL UPDATE PATCH GUIDE SOON.**
-___
 
 Okay, we have the definition class and the logic done, and there's only one more thing to do! In your main mod class, under the receivePostInitialize method, insert this:
 
